@@ -22,7 +22,7 @@ Groovy runs on a Java Development Kit, which the plugin does not install. Instal
 ## What the plugin does
 
 - **Lists every release** of the Apache archive with `vfox search groovy`, including the alpha, beta and release candidate builds, which are marked `pre-release`, and the `-incubating` releases, which are marked `incubating`. See [versions](docs/versions.md).
-- **Verifies downloads.** Each SDK is downloaded from `archive.apache.org`, and vfox checks it against the SHA-256 digest Apache publishes beside it. The incubator release 2.4.5-incubating publishes an MD5 only; vfox installs it without a checksum and says so. See [versions](docs/versions.md).
+- **Verifies downloads.** Each SDK is downloaded from `archive.apache.org`, and vfox checks it against the SHA-256 digest Apache publishes beside it. 2.4.5-incubating, 2.4.6 and 2.4.7 publish no SHA-256 digest (MD5 only for the first two; MD5 and SHA-1 for 2.4.7), so vfox installs them without a checksum and says so. See [versions](docs/versions.md).
 - **Adopts Groovy SDKs already installed** by SDKMAN, Homebrew, the Debian or Ubuntu package, Scoop, Chocolatey and others, with `vfox link --detect groovy`. See [linking system SDKs](docs/link.md).
 - **Sets the environment**: `GROOVY_HOME` points at the SDK and its `bin` folder is put on `PATH`.
 

@@ -36,7 +36,7 @@ v0.1.1 的插件在归档索引里没有版本时，可能把空的版本列表�
 
 插件无法读取已发布版本的 SHA-256 摘要，因此它中止了安装，而不是在未校验的情况下安装下载的文件。错误信息中有 URL 和原因，例如 `status_code => 503` 或连接错误。请重试安装，或使用镜像（见[镜像](mirror.md)）。
 
-没有发布摘要的版本，例如 2.4.5-incubating，会在没有校验值的情况下安装：vfox 会提示 `Checksum is not provided`，这是预期行为。
+没有发布 SHA-256 摘要的版本会在没有校验值的情况下安装：2.4.5-incubating 和 2.4.6 只提供 MD5，2.4.7 提供 MD5 和 SHA-1。vfox 会提示 `Checksum is not provided`，这是预期行为。
 
 ## `vfox link --detect` 提示插件无法检测 SDK
 

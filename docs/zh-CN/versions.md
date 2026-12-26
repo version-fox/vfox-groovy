@@ -36,13 +36,13 @@ Verifying checksum 17448950dea0280f708c778c43d0d1b41778ba58c5b4128a8ba1e7c0bed75
 Install groovy@4.0.22 success!
 ```
 
-只要 Apache 为某个版本提供了 SHA-256 摘要，vfox 就会校验该下载。孵化版 2.4.5-incubating 只提供 MD5，因此它会在没有校验值的情况下安装，并且 vfox 会打印：
+只要 Apache 为某个版本提供了 SHA-256 摘要，vfox 就会校验该下载。2.4.5-incubating、2.4.6 和 2.4.7 都没有 SHA-256 摘要（前两者只有 MD5，2.4.7 有 MD5 和 SHA-1），因此它们会在没有校验值的情况下安装，并且 vfox 会打印：
 
 ```text
 WARNING: Checksum is not provided, skip verify...
 ```
 
-如果某个发布了摘要的版本，其摘要无法获取或读取，安装会以 `Cannot verify the download` 失败，因此下载的文件绝不会在未校验的情况下安装。请重试安装，或使用提供摘要的镜像。
+如果某个发布了摘要的版本，其摘要无法获取或读取，安装会以 `Cannot verify the download` 失败，因此发布了摘要的版本绝不会在未校验的情况下安装。请重试安装，或使用提供摘要的镜像。
 
 ## 归档中没有的版本
 

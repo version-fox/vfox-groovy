@@ -36,13 +36,13 @@ Verifying checksum 17448950dea0280f708c778c43d0d1b41778ba58c5b4128a8ba1e7c0bed75
 Install groovy@4.0.22 success!
 ```
 
-vfox verifies a download whenever Apache publishes a SHA-256 digest for it. The incubator release 2.4.5-incubating publishes an MD5 only, so it installs without a checksum, and vfox prints:
+vfox verifies a download whenever Apache publishes a SHA-256 digest for it. 2.4.5-incubating, 2.4.6 and 2.4.7 publish no SHA-256 digest (MD5 only for the first two; MD5 and SHA-1 for 2.4.7), so they install without a checksum, and vfox prints:
 
 ```text
 WARNING: Checksum is not provided, skip verify...
 ```
 
-If the digest cannot be fetched or read for a release that publishes one, the install stops with `Cannot verify the download`, so a download is never installed unchecked. Retry the install, or use a mirror that serves the digest.
+If the digest cannot be fetched or read for a release that publishes one, the install stops with `Cannot verify the download`, so a release that publishes one is never installed unchecked. Retry the install, or use a mirror that serves the digest.
 
 ## Versions that are not listed
 

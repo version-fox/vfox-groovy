@@ -36,7 +36,7 @@ Plugin v0.1.1 could store an empty version list in vfox's cache when the archive
 
 The plugin could not read the SHA-256 digest of a release that publishes one, so it stopped the install rather than install the download unchecked. The message names the URL and the reason, such as `status_code => 503` or a connection error. Retry the install, or use a mirror (see [mirror](mirror.md)).
 
-A release that publishes no digest, such as 2.4.5-incubating, installs without one: vfox says `Checksum is not provided`, which is expected.
+A release that publishes no SHA-256 digest installs without one: 2.4.5-incubating and 2.4.6 publish MD5 only, and 2.4.7 publishes MD5 and SHA-1. vfox says `Checksum is not provided`, which is expected.
 
 ## `vfox link --detect` says the plugin cannot detect SDKs
 

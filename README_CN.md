@@ -22,7 +22,7 @@ Groovy 运行在 Java 开发工具包（JDK）上，插件不会安装 JDK。请
 ## 插件的功能
 
 - **列出所有版本**：`vfox search groovy` 列出 Apache 归档中的每个版本，包括标记为 `pre-release` 的 alpha、beta 和候选发布版，以及标记为 `incubating` 的孵化版。详见[版本](docs/zh-CN/versions.md)。
-- **校验下载**：每个 SDK 从 `archive.apache.org` 下载，vfox 用 Apache 与之并列发布的 SHA-256 摘要校验。孵化版 2.4.5-incubating 只提供 MD5，它会在没有校验值的情况下安装，并给出提示。详见[版本](docs/zh-CN/versions.md)。
+- **校验下载**：每个 SDK 从 `archive.apache.org` 下载，vfox 用 Apache 与之并列发布的 SHA-256 摘要校验。2.4.5-incubating、2.4.6 和 2.4.7 都没有 SHA-256 摘要（前两者只有 MD5，2.4.7 有 MD5 和 SHA-1），因此 vfox 会在没有校验值的情况下安装它们，并给出提示。详见[版本](docs/zh-CN/versions.md)。
 - **接入已安装的 SDK**：`vfox link --detect groovy` 可以接入 SDKMAN、Homebrew、Debian 或 Ubuntu 软件包、Scoop、Chocolatey 等方式已经装好的 Groovy SDK。详见[接入系统 SDK](docs/zh-CN/link.md)。
 - **设置环境**：`GROOVY_HOME` 指向 SDK，SDK 的 `bin` 目录加入 `PATH`。
 
