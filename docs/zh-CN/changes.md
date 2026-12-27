@@ -8,6 +8,7 @@
 
 ### 修复
 
+- README、版本说明、故障排查和镜像说明只把 2.4.5-incubating 列为没有 SHA-256 摘要的版本。2.4.6 和 2.4.7 也没有，说明文档现在写明了。
 - 故障排查和版本说明写着 `latest` 不是版本名，但 `vfox install groovy@latest` 本来就能用：插件运行之前，vfox 会把 `latest` 换成 `vfox search groovy` 列出的第一个名字。说明文档现在与此一致。
 
 ## v0.1.2 - 2026-11-22

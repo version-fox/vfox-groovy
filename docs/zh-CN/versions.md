@@ -42,7 +42,7 @@ Install groovy@4.0.22 success!
 WARNING: Checksum is not provided, skip verify...
 ```
 
-如果某个发布了摘要的版本，其摘要无法获取或读取，安装会以 `Cannot verify the download` 失败，因此发布了摘要的版本绝不会在未校验的情况下安装。请重试安装，或使用提供摘要的镜像。
+如果摘要请求得到 404，vfox 会把它当作该版本没有摘要：即使 Apache 发布过摘要，它也会给出警告并在没有校验值的情况下安装。连接错误、200 和 404 以外的状态码，或者 200 响应里没有摘要，才会以 `Cannot verify the download` 停止安装；也只有这些失败会阻止发布了摘要的版本在未校验的情况下安装。请重试安装，或使用提供摘要的镜像。
 
 ## 归档中没有的版本
 
