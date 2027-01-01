@@ -44,7 +44,9 @@ Each version runs with a home directory of its own: the suite sets `USERPROFILE`
 
 ## CI
 
-`.github/workflows/e2e.yml` runs the Linux suite on `ubuntu-latest` and `ubuntu-26.04-arm`, and the Windows suite on `windows-latest` and `windows-11-arm`. The Windows job installs vfox from its release, checks the archive's SHA-256, and sets up Temurin 21 with `actions/setup-java`. Pull requests cancel the run they supersede; runs on `main` each keep their own.
+`.github/workflows/e2e.yml` runs the Linux suite on `ubuntu-latest` and `ubuntu-26.04-arm`, and the Windows suite on `windows-latest` and `windows-11-arm`. The Windows job installs vfox from its release, checks the archive's SHA-256, and sets up Temurin 21 with `actions/setup-java`. The `mise-links` job on `ubuntu-latest` and `macos-15` checks
+stable links to real Groovy installations, including a moving alias named by `GROOVY_HOME` and an SDK added with
+`mise link`. Pull requests cancel the run they supersede; runs on `main` each keep their own.
 
 ## Skipping
 

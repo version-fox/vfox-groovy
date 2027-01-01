@@ -8,6 +8,7 @@
 
 ### 修复
 
+- 在 Linux 和 macOS 上，`vfox link --detect groovy` 会链接 mise 或 asdf 的实际安装目录，包括 `GROOVY_HOME` 指向版本别名的情况。更改别名不会再改变已链接的 SDK，链接到管理器中的外部 SDK 仍然可以被检测到。
 - `vfox install groovy@latest` 以前可能会优先安装 `7.0.0-alpha-1` 这样的预发布版，跳过正式版 `6.0.2`。现在 `vfox search groovy` 先列出正式版，预发布版仍可按名称安装。
 - README、版本说明、故障排查和镜像说明只把 2.4.5-incubating 列为没有 SHA-256 摘要的版本。2.4.6 和 2.4.7 也没有，说明文档现在写明了。
 - 故障排查和版本说明写着 `latest` 不是版本名，但 `vfox install groovy@latest` 本来就能用：插件运行之前，vfox 会把 `latest` 换成 `vfox search groovy` 列出的第一个名字。说明文档现在与此一致。

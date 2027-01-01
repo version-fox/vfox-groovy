@@ -44,7 +44,7 @@ go test -v -timeout 55m -run TestE2E .\windows
 
 ## CI
 
-`.github/workflows/e2e.yml` 在 `ubuntu-latest` 和 `ubuntu-26.04-arm` 上运行 Linux 套件，在 `windows-latest` 和 `windows-11-arm` 上运行 Windows 套件。Windows 作业从 vfox 的发布页安装 vfox，校验压缩包的 SHA-256，并通过 `actions/setup-java` 安装 Temurin 21。拉取请求的新提交会取消被替代的运行；`main` 上的每次提交各自保留运行结果。
+`.github/workflows/e2e.yml` 在 `ubuntu-latest` 和 `ubuntu-26.04-arm` 上运行 Linux 套件，在 `windows-latest` 和 `windows-11-arm` 上运行 Windows 套件。Windows 作业从 vfox 的发布页安装 vfox，校验压缩包的 SHA-256，并通过 `actions/setup-java` 安装 Temurin 21。`mise-links` 作业在 `ubuntu-latest` 和 `macos-15` 上验证链接到实际的 Groovy 安装目录，包括 `GROOVY_HOME` 指向的可变版本别名和通过 `mise link` 添加的 SDK。拉取请求的新提交会取消被替代的运行；`main` 上的每次提交各自保留运行结果。
 
 ## 跳过
 

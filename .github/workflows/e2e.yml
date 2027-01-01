@@ -101,3 +101,81 @@ jobs:
           & (Join-Path $bin 'vfox.exe') --version
       - run: go test -v -timeout 55m -run TestE2E ./windows
         working-directory: tests/e2e
+
+  mise-links:
+    if: github.repository == 'version-fox/vfox-groovy'
+    name: Stable mise links (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            vfox: vfox_1.1.1_linux_x86_64
+            vfox-sha256: d8a103937b0f883d1ea629da7554e5761b2f55445bb4eccdfebb31f1c1cde159
+            mise: mise-v2026.12.22-linux-x64
+            mise-sha256: e810b35ce0d97bb8c8d06c4f2eff8561c3106086d95dc910f9da4f1c4c85a991
+          - os: macos-15
+            vfox: vfox_1.1.1_macos_aarch64
+            vfox-sha256: 69eb342c4cddddfd57c24f70e36da72eb42746e8419ba155e2499019198d35a9
+            mise: mise-v2026.12.22-macos-arm64
+            mise-sha256: 5f069de9007abb83030a9044e1c5e421fc42e2608b7ead4a60b7409ac359802d
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Link the installed Groovy version, not mise's moving alias
+        shell: bash
+        env:
+          VFOX_ASSET: ${{ matrix.vfox }}
+          VFOX_SHA256: ${{ matrix.vfox-sha256 }}
+          MISE_ASSET: ${{ matrix.mise }}
+          MISE_SHA256: ${{ matrix.mise-sha256 }}
+        run: |
+          git archive -o "$RUNNER_TEMP/groovy-plugin.zip" HEAD metadata.lua hooks lib
+          cd "$RUNNER_TEMP"
+          curl -fsSL -o vfox.tar.gz "https://github.com/version-fox/vfox/releases/download/v1.1.1/$VFOX_ASSET.tar.gz"
+          curl -fsSL -o mise.tar.gz "https://github.com/jdx/mise/releases/download/v2026.12.22/$MISE_ASSET.tar.gz"
+          printf '%s  %s\n' "$VFOX_SHA256" vfox.tar.gz "$MISE_SHA256" mise.tar.gz | shasum -a 256 -c -
+          tar -xzf vfox.tar.gz "$VFOX_ASSET/vfox"
+          tar -xzf mise.tar.gz mise/bin/mise
+          export PATH="$PWD/$VFOX_ASSET:$PWD/mise/bin:$PATH"
+          export HOME="$PWD/groovy-home"
+          export MISE_DATA_DIR="$HOME/.local/share/mise"
+          unset GROOVY_HOME VFOX_HOME
+          mkdir -p "$HOME"
+          mise use -g groovy@4.0.24
+          vfox add groovy --source "$PWD/groovy-plugin.zip"
+          vfox link --detect -y groovy | tee linked.txt
+          grep -F "$MISE_DATA_DIR/installs/groovy/4.0.24  (installed by mise)" linked.txt
+
+          # Use a separate vfox home so the explicit alias is tested without
+          # the link created by plain detection.
+          export VFOX_HOME="$PWD/groovy-alias-vfox"
+          vfox add groovy --source "$PWD/groovy-plugin.zip"
+          GROOVY_HOME="$MISE_DATA_DIR/installs/groovy/4.0" vfox link --detect -y groovy | tee alias-linked.txt
+          grep -F "$MISE_DATA_DIR/installs/groovy/4.0.24  (pointed to by GROOVY_HOME)" alias-linked.txt
+
+          mise use -g groovy@4.0.25
+          alias_dir="$MISE_DATA_DIR/installs/groovy/4"
+          test -L "$alias_dir"
+          "$alias_dir/bin/groovy" --version | grep -F 'Groovy Version: 4.0.25 '
+          vfox exec groovy@4.0.24 -- groovy --version | grep -F 'Groovy Version: 4.0.24 '
+          unset VFOX_HOME
+          vfox exec groovy@4.0.24 -- groovy --version | grep -F 'Groovy Version: 4.0.24 '
+
+          # A user can also register an SDK outside the installs directory.
+          external_sdk="$MISE_DATA_DIR/installs/groovy/4.0.24"
+          export HOME="$PWD/groovy-linked-home"
+          export MISE_DATA_DIR="$HOME/.local/share/mise"
+          mkdir -p "$HOME"
+          mise link groovy@4.0.24 "$external_sdk"
+          vfox add groovy --source "$PWD/groovy-plugin.zip"
+          vfox link --detect -y groovy | tee external-linked.txt
+          grep -F "$external_sdk  (installed by mise)" external-linked.txt
+          vfox exec groovy@4.0.24 -- groovy --version | grep -F 'Groovy Version: 4.0.24 '

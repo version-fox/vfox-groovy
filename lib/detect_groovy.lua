@@ -109,6 +109,26 @@ local function is_vfox_managed(path)
     return false
 end
 
+--- Resolves a directory's physical path on Unix without requiring realpath
+--- or the GNU-specific readlink -f. A missing or broken link has no home.
+--- @param path string
+--- @return string|nil
+local function physical_home(path)
+    if is_vfox_managed(path) then
+        return nil
+    end
+    local handle = io.popen("CDPATH= cd -P -- " .. shell_quote(path) .. " 2>/dev/null && pwd -P", "r")
+    if not handle then
+        return nil
+    end
+    local output = (handle:read("*a") or ""):gsub("\r?\n$", "")
+    handle:close()
+    if output ~= "" then
+        return output
+    end
+    return nil
+end
+
 --- Lists the entries of dir as full paths, or {} when dir is missing or cannot
 --- be read.
 --- @param dir string|nil
@@ -206,8 +226,9 @@ end
 
 --- Returns the places to look for Groovy SDKs on this platform, each with the
 --- note `vfox link --detect` shows. The mode says how to read a place: "home"
---- when it is an SDK itself, "children" when each of its entries may be one,
---- and "named" when only the entries whose names start with groovy may be.
+--- when it is an SDK itself, "physical_home" for a home that needs symlink
+--- resolution, "children" when each entry may be an SDK, "installs" for
+--- resolved child directories, and "named" for entries starting with groovy.
 --- @return table[]
 function detect.candidate_roots()
     local roots = {}
@@ -217,7 +238,7 @@ function detect.candidate_roots()
         end
     end
 
-    add(os.getenv("GROOVY_HOME"), "pointed to by GROOVY_HOME", "home")
+    add(os.getenv("GROOVY_HOME"), "pointed to by GROOVY_HOME", is_windows() and "home" or "physical_home")
     if is_windows() then
         local userprofile = os.getenv("USERPROFILE") or ""
         local drive = os.getenv("SystemDrive") or "C:"
@@ -231,8 +252,8 @@ function detect.candidate_roots()
     else
         local home = os.getenv("HOME") or ""
         add(child(home, ".sdkman", "candidates", "groovy"), "installed by SDKMAN", "children")
-        add(child(home, ".asdf", "installs", "groovy"), "installed by asdf", "children")
-        add(child(home, ".local", "share", "mise", "installs", "groovy"), "installed by mise", "children")
+        add(child(home, ".asdf", "installs", "groovy"), "installed by asdf", "installs")
+        add(child(home, ".local", "share", "mise", "installs", "groovy"), "installed by mise", "installs")
         add("/opt/homebrew/opt/groovy/libexec", "installed by Homebrew", "home")
         add("/usr/local/opt/groovy/libexec", "installed by Homebrew", "home")
         add(child(home, ".linuxbrew", "opt", "groovy", "libexec"), "installed by Homebrew", "home")
@@ -250,10 +271,18 @@ end
 local function homes_under(root)
     if root.mode == "home" then
         return { root.path }
+    elseif root.mode == "physical_home" then
+        local home = physical_home(root.path)
+        return home and { home } or {}
     end
     local homes = {}
     for _, entry in ipairs(detect.list_entries(root.path)) do
-        if root.mode == "children" or basename(entry):lower():find("^groovy") then
+        if root.mode == "installs" then
+            local home = physical_home(entry)
+            if home then
+                table.insert(homes, home)
+            end
+        elseif root.mode ~= "named" or basename(entry):lower():find("^groovy") then
             table.insert(homes, entry)
         end
     end
